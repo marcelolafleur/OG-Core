@@ -347,7 +347,7 @@ Businesses face a linear tax rate $\tau^{corp}_{m,t}$, which can vary by industr
     Y_t \equiv \sum_{m=1}^M p_{m,t} Y_{m,t} \quad\forall t
   ```
 
-  where GDP $Y_t$ is in terms of the numeraire good of industry-$M$ output.[^NomRealGDP]
+  where GDP $Y_t$ is in terms of the numeraire, the private capital good (industry-$M$ output by default).[^NomRealGDP]
 
 
 (SecGovPensions)=
@@ -1013,7 +1013,7 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
 
   [^param_note]: We assume that whatever parameters the tax functions have in the last year of the budget window persist forever.
 
-  [^NomRealGDP]: All quantities in OG-Core are real in the sense that their prices can only be denominated in terms of one of the goods in the model. We have made the assumption that all prices are given in terms of industry-$M$ output as the numeraire good. However, we can convert the real amounts in the model to currency prices using the income adjustment factor described in equation {eq}`EqIncFactor` in Section {ref}`SecHHincFactor` of Chapter {ref}`Chap_House`.
+  [^NomRealGDP]: All quantities in OG-Core are real in the sense that their prices can only be denominated in terms of one of the goods in the model. We have made the assumption that all prices are given in terms of the private capital good as the numeraire (industry-$M$ output by default; see Chapter {ref}`Chap_House`). However, we can convert the real amounts in the model to currency prices using the income adjustment factor described in equation {eq}`EqIncFactor` in Section {ref}`SecHHincFactor` of Chapter {ref}`Chap_House`.
 
   [^UBIgrowthadj]: The steady-state assumption in equation {eq}`EqUBIubi_mod_NonGrwAdj_SS` implies that the UBI amount is growth adjusted for every period after the steady-state is reached.
 
