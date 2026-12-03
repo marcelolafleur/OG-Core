@@ -55,6 +55,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The debt-elastic premium on `r_gov` (`r_gov_DY`, `r_gov_DY2`) is evaluated at all government debt, market debt plus debt contracted abroad. With `alpha_D_ext` at its default of zero this is the market-debt ratio, so results are unchanged.
 - The debt-to-GDP ratio in `output_tables.macro_table_SS` and in the calibration moments counts debt contracted abroad, and `output_plots.plot_all` adds it to the debt-to-GDP plot when it is not zero. Both are unchanged when `alpha_D_ext` is zero.
 
+## [0.25.6] - Unreleased
+
+### Fixed
+- A non-finite (NaN) distance or error no longer counts as converged. On the transition, the loop stopped on a NaN distance and the checks after it passed NaN distances, resource-constraint errors and Euler errors, so a run could end without an error and with NaN paths. The loop now stops after two non-finite distances in a row, and the checks fail with a message saying the distance is not finite; the stall diagnosis no longer reports a NaN run as cycling. In the steady state, the resource-constraint check passed NaN, and the "lm" root finder reports success when every error is NaN; both now count as failure. Results that converged are unchanged.
+
 ## [0.25.2] - 2026-11-23
 
 ### Added

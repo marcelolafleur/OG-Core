@@ -996,7 +996,9 @@ def SS_solver(
         "K_f": 0.0 if K_f is None else K_f,
         "X": 0.0 if X is None else X,
     }
-    while (dist > p.mindist_SS) and (iteration < maxiter_ss):
+    # "not (dist <= mindist)" so that a non-finite distance (NaN) keeps
+    # counting as not converged
+    while not (dist <= p.mindist_SS) and (iteration < maxiter_ss):
         # Solve for the steady state levels of b and n, given w, r,
         # Y, BQ, TR, and factor
         if p.baseline_spending:
@@ -1521,7 +1523,7 @@ def SS_solver(
             + " budget"
         )
 
-    if ENFORCE_SOLUTION_CHECKS and (max(np.absolute(RC)) > p.RC_SS):
+    if ENFORCE_SOLUTION_CHECKS and not (np.max(np.absolute(RC)) <= p.RC_SS):
         logger.warning(f"Resource Constraint Difference: {RC}")
         err = "Steady state aggregate resource constraint not satisfied"
         raise RuntimeError(err)
@@ -1885,6 +1887,21 @@ def SS_initial_guesses(p, b_val=None, n_val=None, r_tr_scalars=[1.0, 1.0]):
     return guesses, b_guess, n_guess
 
 
+def _root_solved(sol):
+    """
+    Whether the steady-state root finder solved: it reports success and
+    its errors are finite (some methods, such as "lm", report success
+    when every error is NaN).
+
+    Args:
+        sol (scipy.optimize.OptimizeResult): result of ``opt.root``
+
+    Returns:
+        solved (bool): True if solved
+    """
+    return bool(sol.success) and bool(np.all(np.isfinite(sol.fun)))
+
+
 def run_SS(p, client=None):
     """
     Solve for steady-state equilibrium of OG-Core.
@@ -2066,7 +2083,7 @@ def run_SS(p, client=None):
                     method=p.SS_root_method,
                     tol=p.mindist_SS,
                 )
-                if sol.success:
+                if _root_solved(sol):
                     SS_solved = True
                     break
     sol_x = sol.x
@@ -2094,7 +2111,7 @@ def run_SS(p, client=None):
         if not p.baseline_spending and not p.budget_balance:
             Yss = TR_ss / p.alpha_T[-1]
 
-    if ENFORCE_SOLUTION_CHECKS and not sol.success:
+    if ENFORCE_SOLUTION_CHECKS and not _root_solved(sol):
         raise RuntimeError("Steady state equilibrium not found")
     # Trigger flag that model has been solved
     fsolve_flag = True
