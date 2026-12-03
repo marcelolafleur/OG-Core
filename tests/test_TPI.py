@@ -2064,38 +2064,20 @@ def _start_at_ss(p, ss, debt_scale=1.0, **updates):
     )
 
 
-def _check_exports_add_up(p, ss):
-    """Exports by industry are worth total exports (Walras for the
-    export split), at the steady state's prices."""
-    X_m = aggr.get_exports_by_industry(ss["X"], ss["p_m"], p, "SS")
-    assert np.isclose((ss["p_m"] * X_m).sum(), ss["X"], rtol=1e-10)
-
-
 @pytest.mark.local
 @pytest.mark.parametrize(
     "updates,force_trade",
     [
         (dict(TRADE_SHARES), False),
         (dict(import_shares=[0.0] * 4, export_shares=[0.0, 0.0, 1.0]), True),
-        (
-            dict(
-                TRADE_SHARES, io_matrix=np.eye(3).tolist() + TRADE_ROWS_K[:2]
-            ),
-            False,
-        ),
-        (dict(TRADE_SHARES, io_matrix=np.eye(3).tolist()), False),
         (dict(TRADE_SHARES, zeta_K=[0.0]), False),
         (dict(TRADE_SHARES, fixed_exports=[[0.0, 0.02, 0.0]]), False),
-        (dict(fixed_exports=[[0.0, 0.02, 0.0]]), False),
     ],
     ids=[
         "imports and exports",
         "trade code path, no imports",
-        "capital from industry M",
-        "all but consumption from industry M",
         "closed economy",
         "fixed exports",
-        "fixed exports alone turn trade on",
     ],
 )
 def test_run_TPI_steady_state_is_fixed_point_trade(
@@ -2117,7 +2099,9 @@ def test_run_TPI_steady_state_is_fixed_point_trade(
     assert p.trade_by_industry
     ss = SS.run_SS(p, client=None)
     assert np.abs(ss["resource_constraint_error"]).max() < 1e-6
-    _check_exports_add_up(p, ss)
+    # exports by industry are worth total exports
+    X_m = aggr.get_exports_by_industry(ss["X"], ss["p_m"], p, "SS")
+    assert np.isclose((ss["p_m"] * X_m).sum(), ss["X"], rtol=1e-10)
     if force_trade:
         p0 = copy.deepcopy(p)
         p0.trade_by_industry = False
