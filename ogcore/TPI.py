@@ -2068,11 +2068,17 @@ def run_TPI(p, client=None):
             p,
             "TPI",
         )
+        # government debt contracted abroad (D_ext) is also owed to
+        # foreigners, as in the resource constraint
+        _, new_borrowing_ext, debt_service_ext = fiscal.get_D_ext(
+            Y[: p.T], p, "TPI"
+        )
         capital_outflows = aggr.get_capital_outflows(
             r_p_new[: p.T],
             K_f[: p.T],
-            new_borrowing_f[: p.T],
-            fiscal.get_debt_service_f(r_p_new[: p.T], D_f[: p.T]),
+            new_borrowing_f[: p.T] + new_borrowing_ext,
+            fiscal.get_debt_service_f(r_p_new[: p.T], D_f[: p.T])
+            + debt_service_ext,
             p,
         )
         if trade:

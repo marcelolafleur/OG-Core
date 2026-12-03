@@ -1941,13 +1941,20 @@ def test_run_TPI_fdc_return_wedge(tmpdir):
     _check_fdc_fund_reserve_path(tp_r, ss_r, growth, tG1)
 
 
-def test_run_TPI_steady_state_is_fixed_point(tmpdir, monkeypatch):
+@pytest.mark.parametrize(
+    "updates",
+    [{}, {"alpha_D_ext": [0.2], "r_D_ext_annual": [0.01]}],
+    ids=["no debt abroad", "debt contracted abroad"],
+)
+def test_run_TPI_steady_state_is_fixed_point(tmpdir, monkeypatch, updates):
     """
     With several industries, nothing varying over time, and the economy
     starting at the steady state, the transition path stays at the steady
     state: its equations and starting guesses agree with the steady
     state's. A starting guess for the wage and interest rate built from
-    the aggregates with the last industry's factor shares fails this.
+    the aggregates with the last industry's factor shares fails this, as
+    does a demand for industry M's output that leaves out the flows on
+    government debt contracted abroad.
     """
     baseline_dir = os.path.join(tmpdir, "baseline")
     p = Specifications(
@@ -1976,6 +1983,7 @@ def test_run_TPI_steady_state_is_fixed_point(tmpdir, monkeypatch):
             "io_matrix": np.eye(3).tolist(),
             "constant_demographics": True,
             "maxiter": 2,
+            **updates,
         }
     )
     p.update_specifications(test_params)
