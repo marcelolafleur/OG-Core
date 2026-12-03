@@ -347,7 +347,7 @@ Businesses face a linear tax rate $\tau^{corp}_{m,t}$, which can vary by industr
     Y_t \equiv \sum_{m=1}^M p_{m,t} Y_{m,t} \quad\forall t
   ```
 
-  where GDP $Y_t$ is in terms of the numeraire good of industry-$M$ output.[^NomRealGDP]
+  where GDP $Y_t$ is in terms of the numeraire, the private capital good (industry-$M$ output by default).[^NomRealGDP]
 
 
 (SecGovPensions)=
@@ -838,16 +838,16 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
 
   ```{math}
   :label: EqUnbalGBCbudgConstr
-    D_{t+1} + D^{ext}_{t+1} + Rev_t + \Psi^{fdc}_t + FA_t = (1 + r_{gov,t})D_t + (1 + r_{ext,t})D^{ext}_t + G_t + I_{g,t} + Pensions_t + TR_t + UBI_t + \Phi^{fdc}_t  \quad\forall t
+    D_{t+1} + D^{ext}_{t+1} + Rev_t + \Psi^{fdc}_t + FA_t = (1 + r_{gov,t})D_t + (1 + r_{ext,t})D^{ext}_t + p_{g,t}G_t + p_{I_g,t}I_{g,t} + Pensions_t + TR_t + UBI_t + \Phi^{fdc}_t  \quad\forall t
   ```
 
-  where $r_{gov,t}$ is the interest rate paid by the government defined in equation {eq}`EqUnbalGBC_rate_wedge` below, $G_{t}$ is government spending on public goods, $I_{g,t}$ is total government spending on infrastructure investment, $TR_{t}$ are non-pension government transfers, $UBI_t$ is the total UBI transfer outlays across households in time $t$, and $\Psi^{fdc}_t$ and $\Phi^{fdc}_t$ are the FDC fund revenue paid to the government and the transfers the government pays the fund, both zero when the pillar is off or `r_fdc_wedge` is zero. All variables in {eq}`EqUnbalGBCbudgConstr` are real variables denominated in units of current-period output in industry $M$ the numeraire ($p_{M,t}=1$ for all $t$).
+  where $r_{gov,t}$ is the interest rate paid by the government defined in equation {eq}`EqUnbalGBC_rate_wedge` below, $G_{t}$ is the quantity of the composite government consumption good, $I_{g,t}$ is the quantity of the composite infrastructure investment good, $TR_{t}$ are non-pension government transfers, $UBI_t$ is the total UBI transfer outlays across households in time $t$, and $\Psi^{fdc}_t$ and $\Phi^{fdc}_t$ are the FDC fund revenue paid to the government and the transfers the government pays the fund, both zero when the pillar is off or `r_fdc_wedge` is zero. The prices of the two government composites are determined by the input-output matrix rows for government consumption and infrastructure investment, $p_{g,t}=\sum_m\pi_{I+1,m}p_{m,t}$ and $p_{I_g,t}=\sum_m\pi_{I+2,m}p_{m,t}$ (both equal to one when industry $M$ supplies all of the good). The spending shares $\alpha_{G,t}$ and $\alpha_{I,t}$ are shares of GDP in value, so the quantities are $G_t=\alpha_{G,t}Y_t/p_{g,t}$ in the periods before the closure rule binds and $I_{g,t}=\alpha_{I,t}Y_t/p_{I_g,t}$. All other variables in {eq}`EqUnbalGBCbudgConstr` are real variables denominated in units of current-period output in industry $M$ the numeraire ($p_{M,t}=1$ for all $t$).
 
   We assume that government spending on public goods in terms of the numeraire good is a fixed fraction of GDP each period in the initial periods.
 
   ```{math}
   :label: EqUnbalGBC_Gt
-    G_t = g_{g,t}\:\alpha_{g}\: Y_t \quad\forall t
+    p_{g,t}G_t = g_{g,t}\:\alpha_{g}\: Y_t \quad\forall t
   ```
 
   Similar to transfers $TR_t$, the time dependent multiplier $g_{g,t}$ in front of the right-hand-side of {eq}`EqUnbalGBC_Gt` will equal 1 in most initial periods. It will potentially deviate from 1 in some future periods in order to provide a closure rule that ensures a stable long-run debt-to-GDP ratio. We make this more specific in the next section.
@@ -856,10 +856,10 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
 
   ```{math}
   :label: EqUnbalGBC_Igt
-    I_{g,t} = \alpha_{I,t}\: Y_t \quad\forall t
+    p_{I_g,t}I_{g,t} = \alpha_{I,t}\: Y_t \quad\forall t
   ```
 
-  The government also chooses what percent of total infrastructure investment goes to each industry $\alpha_{I,m,t}$, although these are exogenously calibrated parameters in the model.
+  The government also chooses what percent of total infrastructure investment goes to each industry $\alpha_{I,m,t}$, although these are exogenously calibrated parameters in the model. These shares allocate public capital to the industries that use it; the industries that produce the infrastructure investment good are given by row $I+2$ of the input-output matrix.
 
   ```{math}
   :label: EqUnbalGBC_Igmt
@@ -937,12 +937,12 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
   ```{math}
   :label: EqUnbalGBCclosure_Gt
   \begin{split}
-    &G_t = g_{g,t}\:\alpha_{g}\: Y_t \\
+    &p_{g,t}G_t = g_{g,t}\:\alpha_{g}\: Y_t \\
     &\text{where}\quad g_{g,t} =
       \begin{cases}
         1 \qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\quad\:\text{if}\quad t < T_{G1} \\
-        \frac{\left[\rho_{d}\alpha_{D}Y_{t} + (1-\rho_{d})D_{t}\right] - (1+r_{gov,t})D_{t} - I_{g,t} - TR_{t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_g Y_t} \quad\text{if}\quad T_{G1}\leq t<T_{G2} \\
-        \frac{\alpha_{D}Y_{t} - (1+r_{gov,t})D_{t} - I_{g,t} - TR_{t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_g Y_t} \qquad\qquad\quad\:\:\,\text{if}\quad t \geq T_{G2}
+        \frac{\left[\rho_{d}\alpha_{D}Y_{t} + (1-\rho_{d})D_{t}\right] - (1+r_{gov,t})D_{t} - p_{I_g,t}I_{g,t} - TR_{t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_g Y_t} \quad\text{if}\quad T_{G1}\leq t<T_{G2} \\
+        \frac{\alpha_{D}Y_{t} - (1+r_{gov,t})D_{t} - p_{I_g,t}I_{g,t} - TR_{t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_g Y_t} \qquad\qquad\quad\:\:\,\text{if}\quad t \geq T_{G2}
       \end{cases} \\
     &\text{and}\quad g_{tr,t} = 1 \quad\forall t
   \end{split}
@@ -963,8 +963,8 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
     &\text{where}\quad g_{tr,t} =
       \begin{cases}
         1 \qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\:\:\:\,\text{if}\quad t < T_{G1} \\
-        \frac{\left[\rho_{d}\alpha_{D}Y_{t} + (1-\rho_{d})D_{t}\right] - (1+r_{gov,t})D_{t} - G_{t} - I_{g,t} -  UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_{tr} Y_t} \quad\text{if}\quad T_{G1}\leq t<T_{G2} \\
-        \frac{\alpha_{D}Y_{t} - (1+r_{gov,t})D_{t} - G_{t} - I_{g,t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_{tr}Y_t} \qquad\qquad\quad\:\:\:\text{if}\quad t \geq T_{G2}
+        \frac{\left[\rho_{d}\alpha_{D}Y_{t} + (1-\rho_{d})D_{t}\right] - (1+r_{gov,t})D_{t} - p_{g,t}G_{t} - p_{I_g,t}I_{g,t} -  UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_{tr} Y_t} \quad\text{if}\quad T_{G1}\leq t<T_{G2} \\
+        \frac{\alpha_{D}Y_{t} - (1+r_{gov,t})D_{t} - p_{g,t}G_{t} - p_{I_g,t}I_{g,t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\alpha_{tr}Y_t} \qquad\qquad\quad\:\:\:\text{if}\quad t \geq T_{G2}
       \end{cases} \\
     &\text{and}\quad g_{g,t} = 1 \quad\forall t
   \end{split}
@@ -990,12 +990,12 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
   ```{math}
   :label: EqUnbalGBCclosure_TRGt
   \begin{split}
-    &G_t + TR_t = g_{trg,t}\left(\alpha_g + \alpha_{tr}\right)Y_t \quad\Rightarrow\quad G_t = g_{trg,t}\:\alpha_g\: Y_t \quad\text{and}\quad TR_t = g_{trg,t}\:\alpha_{tr}\: Y_t \\
+    &p_{g,t}G_t + TR_t = g_{trg,t}\left(\alpha_g + \alpha_{tr}\right)Y_t \quad\Rightarrow\quad p_{g,t}G_t = g_{trg,t}\:\alpha_g\: Y_t \quad\text{and}\quad TR_t = g_{trg,t}\:\alpha_{tr}\: Y_t \\
     &\text{where}\quad g_{trg,t} =
     \begin{cases}
       1 \qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\quad\:\,\text{if}\quad t < T_{G1} \\
-      \frac{\left[\rho_{d}\alpha_{D}Y_{t} + (1-\rho_{d})D_{t}\right] - (1+r_{gov,t})D_{t} - I_{g,t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\left(\alpha_g + \alpha_{tr}\right)Y_t} \quad\text{if}\quad T_{G1}\leq t<T_{G2} \\
-      \frac{\alpha_{D}Y_{t} - (1+r_{gov,t})D_{t} - I_{g,t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\left(\alpha_g + \alpha_{tr}\right)Y_t} \qquad\qquad\quad\:\:\:\text{if}\quad t \geq T_{G2}
+      \frac{\left[\rho_{d}\alpha_{D}Y_{t} + (1-\rho_{d})D_{t}\right] - (1+r_{gov,t})D_{t} - p_{I_g,t}I_{g,t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\left(\alpha_g + \alpha_{tr}\right)Y_t} \quad\text{if}\quad T_{G1}\leq t<T_{G2} \\
+      \frac{\alpha_{D}Y_{t} - (1+r_{gov,t})D_{t} - p_{I_g,t}I_{g,t} - UBI_{t} + Rev_{t} + FA_{t} + D^{ext}_{t+1} - (1+r_{ext,t})D^{ext}_{t}}{\left(\alpha_g + \alpha_{tr}\right)Y_t} \qquad\qquad\quad\:\:\:\text{if}\quad t \geq T_{G2}
     \end{cases}
   \end{split}
   ```
@@ -1024,7 +1024,7 @@ Note that the budget closure rule (described in Section ref{`SecUnbalGBCcloseRul
 
   [^param_note]: We assume that whatever parameters the tax functions have in the last year of the budget window persist forever.
 
-  [^NomRealGDP]: All quantities in OG-Core are real in the sense that their prices can only be denominated in terms of one of the goods in the model. We have made the assumption that all prices are given in terms of industry-$M$ output as the numeraire good. However, we can convert the real amounts in the model to currency prices using the income adjustment factor described in equation {eq}`EqIncFactor` in Section {ref}`SecHHincFactor` of Chapter {ref}`Chap_House`.
+  [^NomRealGDP]: All quantities in OG-Core are real in the sense that their prices can only be denominated in terms of one of the goods in the model. We have made the assumption that all prices are given in terms of the private capital good as the numeraire (industry-$M$ output by default; see Chapter {ref}`Chap_House`). However, we can convert the real amounts in the model to currency prices using the income adjustment factor described in equation {eq}`EqIncFactor` in Section {ref}`SecHHincFactor` of Chapter {ref}`Chap_House`.
 
   [^UBIgrowthadj]: The steady-state assumption in equation {eq}`EqUBIubi_mod_NonGrwAdj_SS` implies that the UBI amount is growth adjusted for every period after the steady-state is reached.
 
