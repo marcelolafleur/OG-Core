@@ -111,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Raises the maximum of `initial_guess_factor_SS` from 500,000 to 9.9e+100, matching `mean_income_data`, and says in its description that the factor scales with the currency of `mean_income_data`. The old cap fit dollar-anchored models (the default guess is about 140,000) but blocked a sensible guess for a model anchored to yen, where the factor is about 6.7 million, and the steady state does not converge from a guess at the cap.
 
+### Fixed
+- Retries a household solve with dense finite differences when the solve with the sparse FOC Jacobian (`use_sparse_FOC_jac`) returns without converging. Before, only a solve that raised fell back to dense finite differences; one that stopped short ("not making good progress") went only to the Levenberg-Marquardt retry, and when that also stopped short the household's Euler errors were left large without warning. In a Japan calibration this left Euler errors of 0.2-0.7 (savings) and up to 2 (labor) for one or two cohorts in each transition run, while the resource constraint was still met; with the dense retry they are below 1e-11. Adds `TPI._retry_dense_if_failed` and a test.
+
 ## [0.24.6] - 2026-11-15
 
 ### Added
