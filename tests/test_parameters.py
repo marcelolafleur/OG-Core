@@ -1091,3 +1091,16 @@ def test_trade_by_industry_parameter_warnings():
     with pytest.warns(UserWarning, match="import_shares is used only"):
         p.update_specifications({"import_shares": [0.1, 0.0, 0.0, 0.0]})
     assert not p.trade_by_industry
+
+
+def test_initial_guess_factor_SS_accepts_non_dollar_scale():
+    """
+    The factor converts model units to currency units and scales with
+    mean_income_data, so a calibration anchored to a currency with small
+    units (yen) needs an initial guess in the millions.
+    """
+    specs = Specifications()
+    specs.update_specifications(
+        {"mean_income_data": 4.6e6, "initial_guess_factor_SS": 6.7e6}
+    )
+    assert specs.initial_guess_factor_SS == 6.7e6
