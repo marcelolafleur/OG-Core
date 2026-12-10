@@ -1233,6 +1233,7 @@ def run_TPI(p, client=None):
     fdc_fund_payment = np.zeros(p.T)
     fdc_fund_transfer = np.zeros(p.T)
     fdc_fund_revenue = np.zeros(p.T)
+    fdc_payroll_transfer = np.zeros(p.T)
     if fdc_on:
         F_ss = ss_vars.get("F", 0.0)
         Z_ss = ss_vars.get("fdc_fund_reserves", 0.0)
@@ -1602,9 +1603,7 @@ def run_TPI(p, client=None):
             euler_errors[:, :, j], b_mat[:, :, j], n_mat[:, :, j] = result
         # FDC accounts along the path (None when the pillar is off)
         fdc_path = pensions.fdc_tpi(r_p, w, n_mat, p) if fdc_on else None
-        fdc_net = (
-            0.0 if fdc_path is None else fdc_path.contrib - fdc_path.benefit
-        )
+        fdc_net = household.fdc_net_flow(fdc_path, p)
 
         bmat_s = np.zeros((p.T, p.S, p.J))
         bmat_s[0, 1:, :] = b_splus1init[:-1, :]
@@ -1760,7 +1759,14 @@ def run_TPI(p, client=None):
             # balance paid at tG1, and the spread after it, less the
             # government's transfers (a deficit at tG1, or a negative
             # spread after it)
-            fdc_fund_revenue = fdc_fund_payment - fdc_fund_transfer
+            # and less the contributions the government pays to the
+            # fund when fdc_from_payroll is true
+            fdc_payroll_transfer = aggr.get_fdc_payroll_transfer(
+                fdc_path, p, "TPI"
+            )
+            fdc_fund_revenue = (
+                fdc_fund_payment - fdc_fund_transfer - fdc_payroll_transfer
+            )
         # immigrants arrive with the savings and FDC holdings of their age
         imm_wealth = bmat_splus1[: p.T]
         if fdc_on:
@@ -2710,6 +2716,7 @@ def run_TPI(p, client=None):
         "fdc_fund_reserves": Z_fdc[: p.T],
         "fdc_fund_revenue": fdc_fund_payment,
         "fdc_fund_transfer": fdc_fund_transfer,
+        "fdc_payroll_transfer": fdc_payroll_transfer,
         "fdc_contrib": fdc_contrib_path,
         "fdc_benefits": fdc_benefits_path,
         "fdc_holdings": fdc_holdings_path,
