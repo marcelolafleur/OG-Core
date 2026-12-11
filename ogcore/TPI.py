@@ -1539,6 +1539,7 @@ def _run_TPI(p, client=None):
         MPKg,
         p,
         "TPI",
+        K_f=K_f[: p.T],
     )
 
     # Initialize bequests
@@ -2126,6 +2127,7 @@ def _run_TPI(p, client=None):
             MPKg_vec,
             p,
             "TPI",
+            K_f=K_f[: p.T],
         )
 
         # compute w
@@ -2223,7 +2225,7 @@ def _run_TPI(p, client=None):
             Y[: p.T], p, "TPI"
         )
         capital_outflows = aggr.get_capital_outflows(
-            r_p_new[: p.T],
+            aggr.get_r_foreign(r_p_new[: p.T], p, "TPI"),
             K_f[: p.T],
             new_borrowing_f[: p.T] + new_borrowing_ext,
             fiscal.get_debt_service_f(r_p_new[: p.T], D_f[: p.T])
@@ -2655,7 +2657,7 @@ def _run_TPI(p, client=None):
         Y[: p.T], p, "TPI"
     )
     net_capital_outflows = aggr.get_capital_outflows(
-        r_p[: p.T],
+        aggr.get_r_foreign(r_p[: p.T], p, "TPI"),
         K_f[: p.T],
         new_borrowing_f[: p.T] + new_borrowing_ext,
         debt_service_f[: p.T] + debt_service_ext,
