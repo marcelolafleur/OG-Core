@@ -552,7 +552,7 @@
     },
     "import_shares": {
         "title": "Import content of final demand",
-        "description": "Share of each final-demand category that is imported, in the order of the input-output matrix rows: consumption goods, government consumption, public infrastructure investment, private capital goods. Imports displace the industries in that category's input-output row. Exports, in the composition export_shares, are net exports plus imports. Imports are valued at domestic industry prices (perfect substitutes for domestic output). Used only with several industries; with no imports, exports from industry M only and no fixed_exports (the defaults), the whole foreign balance is industry M's net exports.",
+        "description": "Share of each final-demand category that is imported, in the order of the input-output matrix rows: consumption goods, government consumption, public infrastructure investment, private capital goods. Either 4 entries (one share for every consumption good) or I + 3 (one for each consumption good, then the other three). Imports displace the industries in that category's input-output row. Exports, in the composition export_shares, are net exports plus imports. Imports are valued at domestic industry prices (perfect substitutes for domestic output). Used only with several industries; with no imports, exports from industry M only and no fixed_exports (the defaults), the whole foreign balance is industry M's net exports.",
         "short_description": "Import content of final demand",
         "param_notation": "$s_C, s_G, s_{Ig}, s_K$",
         "section_1": "Open Economy Parameters",

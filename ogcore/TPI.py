@@ -1579,8 +1579,10 @@ def _run_TPI(p, client=None):
     # The value of exports is then an outer-loop variable like G. Without
     # it the factors are exactly one and all net exports are industry M's.
     trade = p.trade_by_industry
-    fC, fG, fIg, fK = 1.0 - p.import_shares
-    Y_M_other = np.ones(p.T) * (ss_vars["Y_m"][-1] - fC * C_m_ss[-1])
+    fG, fIg, fK = 1.0 - p.import_shares_fd
+    Y_M_other = np.ones(p.T) * (
+        ss_vars["Y_m"][-1] - aggr.get_C_m(ss_vars["C_i"], p, "domestic")[-1]
+    )
     if trade:
         # the value of exports, from the steady state at first
         X_guess = np.ones(p.T) * float(ss_vars["X"])
@@ -1963,7 +1965,7 @@ def _run_TPI(p, client=None):
         if trade:
             # the domestic share of each category, plus exports at the
             # guessed value
-            C_m_dom = fC * C_m_vec
+            C_m_dom = aggr.get_C_m(C_vec[: p.T, :], p, "domestic")
             Y_vec = (
                 C_m_dom
                 + fIg * I_g[: p.T, np.newaxis] * p.io_matrix_Ig
@@ -2251,6 +2253,10 @@ def _run_TPI(p, client=None):
                 p_Ig[: p.T] * I_g[: p.T],
                 I_tot_new,
                 p,
+                C_imports=(
+                    p_m[: p.T, :]
+                    * aggr.get_C_m(C_vec[: p.T, :], p, "imported")
+                ).sum(-1),
             )
             X_new = net_exports + imports
             Y_M_other_new = (
@@ -2709,8 +2715,11 @@ def _run_TPI(p, client=None):
             p_Ig[: p.T] * I_g[: p.T],
             I_tot,
             p,
+            C_imports=(
+                p_m[: p.T, :] * aggr.get_C_m(C_vec[: p.T, :], p, "imported")
+            ).sum(-1),
         )
-        C_m_vec = fC * C_m_vec
+        C_m_vec = aggr.get_C_m(C_vec[: p.T, :], p, "domestic")
         G_vec = fG * G_vec
         I_g_vec = fIg * I_g_vec
         I_d_vec = fK * I_tot[:, np.newaxis] * p.io_matrix_K

@@ -414,7 +414,7 @@ def inner_loop(outer_loop_vars, p, client, scattered_p=None):
     G_guess = extras.get("G")
     K_f_guess = extras.get("K_f")
     X_guess = extras.get("X")
-    fC, fG, fIg, fK = 1.0 - p.import_shares
+    fG, fIg, fK = 1.0 - p.import_shares_fd
 
     p_m = np.array(p_m)  # TODO: why is this a list otherwise?
     p_i, p_g, p_Ig = aggr.get_io_prices(p_m, p, "SS")
@@ -632,7 +632,7 @@ def inner_loop(outer_loop_vars, p, client, scattered_p=None):
         # foreign trade by industry: the domestic share of each
         # final-demand category, plus exports at the guessed value
         Y_vec = (
-            fC * np.dot(p.io_matrix.T, C_vec)
+            aggr.get_C_m(C_vec, p, "domestic")
             + fIg * p.io_matrix_Ig * I_g
             + aggr.get_exports_by_industry(X_guess, p_m, p, "SS")
         )
@@ -875,9 +875,10 @@ def inner_loop(outer_loop_vars, p, client, scattered_p=None):
             p_Ig * I_g,
             I_tot,
             p,
+            C_imports=float((p_m * aggr.get_C_m(C_vec, p, "imported")).sum()),
         )
         X_new = net_capital_outflows - I_f - new_RM - foreign_aid + imports
-        C_m_vec = fC * C_m_vec
+        C_m_vec = aggr.get_C_m(C_vec, p, "domestic")
         G_vec = fG * G_vec
         I_g_vec = fIg * I_g_vec
         I_d_vec = fK * p.io_matrix_K * I_tot
@@ -1479,7 +1480,7 @@ def SS_solver(
         # foreign trade by industry: domestic shares of final demand, and
         # exports (net exports plus imports) in place of all foreign flows
         # on industry M
-        fC, fG, fIg, fK = 1.0 - p.import_shares
+        fG, fIg, fK = 1.0 - p.import_shares_fd
         I_f_ss = aggr.get_I(None, K_f_ss, K_f_ss, p, "total_ss")
         I_tot_ss = I_d_ss + I_f_ss
         imports_ss = aggr.get_imports(
@@ -1488,11 +1489,14 @@ def SS_solver(
             p_Ig_ss * I_g_ss,
             I_tot_ss,
             p,
+            C_imports=float(
+                (p_m_ss * aggr.get_C_m(C_vec_ss, p, "imported")).sum()
+            ),
         )
         X_ss = (
             net_capital_outflows - I_f_ss - RM_ss - foreign_aid_ss + imports_ss
         )
-        C_m_vec_ss = fC * C_m_vec_ss
+        C_m_vec_ss = aggr.get_C_m(C_vec_ss, p, "domestic")
         G_vec_ss = fG * G_vec_ss
         I_g_vec_ss = fIg * I_g_vec_ss
         I_d_vec_ss = fK * p.io_matrix_K * I_tot_ss

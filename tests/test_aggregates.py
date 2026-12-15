@@ -2382,6 +2382,19 @@ def test_trade_by_industry_aggregates():
         aggr.get_imports(1.0, 2.0, 3.0, 4.0, p),
         0.1 + 0.4 + 0.9 + 1.6,
     )
+    # import shares by good: the consumption demand by industry splits
+    # into its domestic and imported parts, good by good
+    p.update_specifications({"import_shares": [0.1, 0.5, 0.2, 0.3, 0.4]})
+    C = np.array([2.0, 1.0])
+    assert np.allclose(aggr.get_C_m(C, p, "imported"), [0.2, 0.5])
+    assert np.allclose(aggr.get_C_m(C, p, "domestic"), [1.8, 0.5])
+    assert np.allclose(
+        aggr.get_C_m(np.tile(C, (3, 1)), p, "all"), np.tile([2.0, 1.0], (3, 1))
+    )
+    assert np.isclose(
+        aggr.get_imports(9.0, 2.0, 3.0, 4.0, p, C_imports=0.7),
+        0.7 + 0.4 + 0.9 + 1.6,
+    )
     p_m = np.array([1.2, 0.9])
     X = 2.0
     X_m = aggr.get_exports_by_industry(X, p_m, p, "SS")

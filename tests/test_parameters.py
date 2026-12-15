@@ -1084,6 +1084,11 @@ def test_trade_by_industry_parameter_warnings():
         p.update_specifications({"export_shares": [0.2, 0.3]})
     with pytest.raises(ValueError, match="import_shares"):
         p.update_specifications({"import_shares": [0.1, 0.1]})
+    # one share for each consumption good, then the other three
+    p.update_specifications({"import_shares": [0.3, 0.1, 0.0, 0.0, 0.2]})
+    assert np.allclose(p.import_shares_c, [0.3, 0.1])
+    assert np.allclose(p.import_shares_fd, [0.0, 0.0, 0.2])
+    assert p.trade_by_industry
     p = Specifications()
     with pytest.raises(ValueError, match="no composition"):
         p.update_specifications(dict(IO_M2, export_shares=[0.0, 0.0]))

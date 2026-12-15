@@ -798,12 +798,22 @@ class Specifications(paramtools.Parameters):
         self.import_shares = np.asarray(
             self.to_array("import_shares"), dtype=float
         )
-        if self.import_shares.shape != (4,):
+        if self.import_shares.shape == (4,):
+            # one share for every consumption good
+            self.import_shares_c = np.full(self.I, self.import_shares[0])
+        elif self.import_shares.shape == (self.I + 3,):
+            # one share for each consumption good
+            self.import_shares_c = self.import_shares[: self.I].copy()
+        else:
             raise ValueError(
                 "import_shares should have 4 entries (consumption goods, "
                 "government consumption, infrastructure investment, "
-                f"private capital goods); got {self.import_shares.shape}."
+                f"private capital goods) or I + 3 = {self.I + 3} (one for "
+                "each consumption good, then the other three); got "
+                f"{self.import_shares.shape}."
             )
+        # government consumption, infrastructure, private capital goods
+        self.import_shares_fd = self.import_shares[-3:].copy()
         x = np.asarray(self.to_array("export_shares"), dtype=float)
         if x.shape != (self.M,):
             # the default (one entry) puts exports on industry M; any other
