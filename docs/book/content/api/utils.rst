@@ -23,4 +23,5 @@ ogcore.utils
     save_return_table, print_progress, fetch_files_from_web, not_connected,
     avg_by_bin, extrapolate_array, extrapolate_nested_list,
     get_legacy_session, shift_bio_clock, unstationarize_vars,
-    params_to_json, json_to_dict
+    params_to_json, json_to_dict, pause_memory_manager,
+    resume_memory_manager
