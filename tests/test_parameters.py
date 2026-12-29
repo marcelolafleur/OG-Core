@@ -115,6 +115,22 @@ def test_capital_shares_extended_over_time_path(name):
         )
 
 
+@pytest.mark.parametrize("name", ["gamma", "gamma_g"])
+def test_capital_shares_accept_paramtools_value_form(name):
+    # one value per industry may also be given as [{"value": values}]
+    base = {
+        "M": 3,
+        "I": 1,
+        "io_matrix": [[0.2, 0.3, 0.5]],
+        "initial_Kg_ratio": 0.1,
+    }
+    shares = [0.1, 0.2, 0.3]
+    p = Specifications()
+    p.update_specifications({**base, name: [{"value": shares}]})
+    assert getattr(p, name).shape == (p.T + p.S, 3)
+    assert np.all(getattr(p, name) == shares)
+
+
 @pytest.mark.parametrize(
     "value",
     [0.05, [0.05], np.float64(0.05), [{"value": 0.05}], [{"value": [0.05]}]],

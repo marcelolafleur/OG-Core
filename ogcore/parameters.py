@@ -231,7 +231,8 @@ def _industry_to_time_path(revision):
     ``INDUSTRY_PARAMS_NOW_TIME_PATHS``, the time path by industry shape
     its schema expects, so revisions written before the parameter could
     vary over time still validate: the list becomes the first year,
-    which ``extrapolate_array`` holds constant over the time path.
+    which ``extrapolate_array`` holds constant over the time path. The
+    list may also be given as ``[{"value": list}]``.
 
     Args:
         revision (dict): `PARAM: VALUE` pairs
@@ -240,12 +241,15 @@ def _industry_to_time_path(revision):
         revision (dict): the revision with such values reshaped; the
             caller's dict is left unchanged
     """
-    reshaped = {
-        name: [np.asarray(revision[name], dtype=float).tolist()]
+    given = {
+        name: _unwrap_value(revision[name])
         for name in INDUSTRY_PARAMS_NOW_TIME_PATHS
         if name in revision
-        and np.ndim(revision[name]) == 1
-        and all(_is_number(value) for value in revision[name])
+    }
+    reshaped = {
+        name: [np.asarray(values, dtype=float).tolist()]
+        for name, values in given.items()
+        if np.ndim(values) == 1 and all(_is_number(value) for value in values)
     }
     if not reshaped:
         return revision
