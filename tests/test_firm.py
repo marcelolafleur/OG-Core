@@ -757,10 +757,38 @@ expected4 = np.array([0.666666667, 0.666666667, 0.666666667])
 @pytest.mark.parametrize(
     "Y,x,share,p,method,expected",
     [
-        (Y1, x1, 1 - p1.gamma[-1] - p1.gamma_g[-1], p1, "SS", expected1),
-        (Y3, x2, 1 - p1.gamma[-1] - p1.gamma_g[-1], p1, "TPI", expected3),
-        (Y2, x1, 1 - p2.gamma[-1] - p2.gamma_g[-1], p2, "SS", expected2),
-        (Y4, x2, 1 - p1.gamma[-1] - p2.gamma_g[-1], p2, "TPI", expected4),
+        (
+            Y1,
+            x1,
+            1 - p1.gamma[-1, -1] - p1.gamma_g[-1, -1],
+            p1,
+            "SS",
+            expected1,
+        ),
+        (
+            Y3,
+            x2,
+            1 - p1.gamma[-1, -1] - p1.gamma_g[-1, -1],
+            p1,
+            "TPI",
+            expected3,
+        ),
+        (
+            Y2,
+            x1,
+            1 - p2.gamma[-1, -1] - p2.gamma_g[-1, -1],
+            p2,
+            "SS",
+            expected2,
+        ),
+        (
+            Y4,
+            x2,
+            1 - p1.gamma[-1, -1] - p2.gamma_g[-1, -1],
+            p2,
+            "TPI",
+            expected4,
+        ),
         (Y2, np.zeros_like(Y2), 0.5, p1, "SS", np.zeros_like(Y2)),
         (Y3, np.zeros_like(Y3), 0.5, p1, "TPI", np.zeros_like(Y3)),
     ],
@@ -1264,8 +1292,8 @@ def _three_industry_params(epsilon):
     p = Specifications()
     p.update_specifications({"M": 3, "T": 160, "S": 40}, raise_errors=False)
     rows = p.T + p.S
-    p.gamma = np.array([0.25, 0.4, 0.33])
-    p.gamma_g = np.array([0.1, 0.05, 0.12])
+    p.gamma = np.tile(np.array([0.25, 0.4, 0.33]), (rows, 1))
+    p.gamma_g = np.tile(np.array([0.1, 0.05, 0.12]), (rows, 1))
     p.epsilon = np.array(epsilon)
     p.Z = np.tile(np.array([1.1, 0.9, 1.3]), (rows, 1))
     p.tau_b = np.tile(np.array([0.2, 0.15, 0.25]), (rows, 1))
@@ -1277,9 +1305,15 @@ def _three_industry_params(epsilon):
 
 def _permuted(p, order):
     q = copy.deepcopy(p)
-    for name in ("gamma", "gamma_g", "epsilon"):
-        setattr(q, name, getattr(p, name)[order])
-    for name in ("Z", "tau_b", "delta_tau", "inv_tax_credit"):
+    q.epsilon = p.epsilon[order]
+    for name in (
+        "gamma",
+        "gamma_g",
+        "Z",
+        "tau_b",
+        "delta_tau",
+        "inv_tax_credit",
+    ):
         setattr(q, name, getattr(p, name)[:, order])
     q.io_matrix_K = p.io_matrix_K[order]
     return q
@@ -1337,3 +1371,89 @@ def test_w_open_with_industry_M_as_numeraire_is_unchanged():
             firm.get_w_open(r, p, method),
             firm.get_w_from_r(r, p, method, m=-1, p_mm=1.0),
         )
+
+
+shares_base = {
+    "M": 3,
+    "I": 1,
+    "T": 4,
+    "io_matrix": [[0.2, 0.3, 0.5]],
+    "epsilon": [0.6, 1.0, 1.4],
+    "Z": [[1.0, 1.1, 0.9]],
+    "initial_Kg_ratio": 0.1,
+}
+gamma_path = [[0.3, 0.35, 0.4], [0.32, 0.35, 0.4], [0.36, 0.3, 0.38]]
+gamma_g_path = [[0.1, 0.05, 0.15], [0.1, 0.05, 0.12], [0.08, 0.05, 0.1]]
+
+
+def firm_outcomes(p, method):
+    """
+    Every firm function that uses the capital shares, on the same inputs
+    """
+    K = np.array([[2.0, 3.0, 4.0]] * 4)
+    L = np.array([[0.6, 0.9, 1.3]] * 4)
+    Y = np.array([[1.4, 1.9, 2.3]] * 4)
+    p_m = np.array([[1.1, 0.9, 1.0]] * 4)
+    K_g, r, w = np.full(4, 0.5), np.full(4, 0.05), np.full(4, 1.2)
+    w_all, K_g_all = w.reshape(4, 1), K_g.reshape(4, 1)
+    if method == "SS":
+        K, L, Y, p_m = K[0], L[0], Y[0], p_m[0]
+        K_g, K_g_all, r, w, w_all = 0.5, 0.5, 0.05, 1.2, 1.2
+    out = {
+        "get_Y, all": firm.get_Y(K, K_g_all, L, p, method, None),
+        "get_pm": firm.get_pm(w, Y, L, p, method),
+        "get_L_from_Y": firm.get_L_from_Y(w_all, Y, p, method),
+    }
+    for m in range(3):
+        k, n, y = K[..., m], L[..., m], Y[..., m]
+        out[f"get_Y, {m}"] = firm.get_Y(k, K_g, n, p, method, m)
+        out[f"get_r, {m}"] = firm.get_r(y, k, p_m, p, method, m)
+        out[f"get_w, {m}"] = firm.get_w(y, n, p_m, p, method, m)
+        out[f"get_KLratio, {m}"] = firm.get_KLratio(r, w, p, method, m)
+        out[f"get_KLratio_KLonly, {m}"] = firm.get_KLratio_KLonly(
+            r, p, method, m
+        )
+        out[f"get_w_from_r, {m}"] = firm.get_w_from_r(r, p, method, m)
+        out[f"get_KY_ratio, {m}"] = firm.get_KY_ratio(r, p_m, p, method, m)
+        out[f"get_unit_cost_KLonly, {m}"] = firm.get_unit_cost_KLonly(
+            w, r, p, method, m
+        )
+        out[f"get_L_from_KLratio, {m}"] = firm.get_L_from_KLratio(
+            y, k / n, K_g, p, method, m
+        )
+        out[f"solve_L, {m}"] = firm.solve_L(y, k, K_g, p, method, m)
+    return out
+
+
+def test_capital_shares_by_year():
+    """
+    With shares that vary over the time path, each period is the same as
+    if that period's shares always applied, and the steady state uses the
+    last ones
+    """
+    path = Specifications()
+    path.update_specifications(
+        {**shares_base, "gamma": gamma_path, "gamma_g": gamma_g_path}
+    )
+    actual = firm_outcomes(path, "TPI")
+    actual_ss = firm_outcomes(path, "SS")
+    last = len(gamma_path) - 1
+    for year in range(last + 1):
+        constant = Specifications()
+        constant.update_specifications(
+            {
+                **shares_base,
+                "gamma": gamma_path[year],
+                "gamma_g": gamma_g_path[year],
+            }
+        )
+        expected = firm_outcomes(constant, "TPI")
+        periods = slice(year, None if year == last else year + 1)
+        for name in expected:
+            assert np.allclose(
+                np.asarray(actual[name])[periods],
+                np.asarray(expected[name])[periods],
+            ), f"{name}, year {year}"
+    expected_ss = firm_outcomes(constant, "SS")
+    for name in expected_ss:
+        assert np.allclose(actual_ss[name], expected_ss[name]), name

@@ -662,7 +662,7 @@ def inner_loop(outer_loop_vars, p, client, scattered_p=None):
 
     MPKg_vec = np.zeros(p.M)
     for m in range(p.M):
-        MPKg_vec[m] = firm.get_MPx(Y_vec[m], K_g, p.gamma_g[m], p, "SS", m)
+        MPKg_vec[m] = firm.get_MPx(Y_vec[m], K_g, p.gamma_g[-1, m], p, "SS", m)
     new_r_p = aggr.get_r_p(
         new_r, new_r_gov, p_m, K_vec, K_g, D, MPKg_vec, p, "SS"
     )
@@ -1162,7 +1162,7 @@ def SS_solver(
     MPKg_vec = np.zeros(p.M)
     for m in range(p.M):
         MPKg_vec[m] = firm.get_MPx(
-            Y_vec_ss[m], K_g_ss, p.gamma_g[m], p, "SS", m
+            Y_vec_ss[m], K_g_ss, p.gamma_g[-1, m], p, "SS", m
         )
     # r_p_ss = aggr.get_r_p(
     #     rss, r_gov_ss, p_m_ss, K_vec_ss, K_g_ss, Dss, MPKg_vec, p, "SS"

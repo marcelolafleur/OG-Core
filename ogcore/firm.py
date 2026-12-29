@@ -30,11 +30,11 @@ def get_Y(K, K_g, L, p, method, m=-1):
     .. math::
         \hat{Y}_t &= F(\hat{K}_t, \hat{K}_{g,t}, \hat{L}_t) \\
         &\equiv Z_t\biggl[
-          (\gamma)^\frac{1}{\varepsilon}
+          (\gamma_t)^\frac{1}{\varepsilon}
           (\hat{K}_t)^\frac{\varepsilon-1}{\varepsilon} +
-          (\gamma_{g})^\frac{1}{\varepsilon}
+          (\gamma_{g,t})^\frac{1}{\varepsilon}
           (\hat{K}_{g,t})^\frac{\varepsilon-1}{\varepsilon} +
-          (1-\gamma-\gamma_{g})^\frac{1}{\varepsilon}
+          (1-\gamma_t-\gamma_{g,t})^\frac{1}{\varepsilon}
           (\hat{L}_t)^\frac{\varepsilon-1}{\varepsilon}
           \biggr]^\frac{\varepsilon}{\varepsilon-1}
           \quad\forall t
@@ -61,8 +61,8 @@ def get_Y(K, K_g, L, p, method, m=-1):
                 gamma_g = 0
                 K_g = 1
             else:
-                gamma_g = p.gamma_g[m]
-            gamma = p.gamma[m]
+                gamma_g = p.gamma_g[-1, m]
+            gamma = p.gamma[-1, m]
             epsilon = p.epsilon[m]
             Z = p.Z[-1, m]
             if epsilon == 1:
@@ -94,12 +94,12 @@ def get_Y(K, K_g, L, p, method, m=-1):
             # Set gamma_g to 0 when K_g=0 and eps=1 to remove K_g
             # from prod func
             if K_g == 0 and np.any(p.epsilon) <= 1:
-                gamma_g = p.gamma_g
+                gamma_g = p.gamma_g[-1, :].copy()
                 gamma_g[p.epsilon <= 1] = 0
                 K_g = 1.0
             else:
-                gamma_g = p.gamma_g
-            gamma = p.gamma
+                gamma_g = p.gamma_g[-1, :]
+            gamma = p.gamma[-1, :]
             epsilon = p.epsilon
             Z = p.Z[-1, :]
             K_f = np.maximum(K, _FLOOR)
@@ -126,8 +126,8 @@ def get_Y(K, K_g, L, p, method, m=-1):
                 gamma_g = 0
                 K_g[K_g == 0] = 1.0
             else:
-                gamma_g = p.gamma_g[m]
-            gamma = p.gamma[m]
+                gamma_g = p.gamma_g[: p.T, m]
+            gamma = p.gamma[: p.T, m]
             epsilon = p.epsilon[m]
             Z = p.Z[: p.T, m]
             if epsilon == 1:
@@ -159,11 +159,11 @@ def get_Y(K, K_g, L, p, method, m=-1):
             # Set gamma_g to 0 when K_g=0 and eps=1 to remove K_g
             # from prod func
             if np.any(K_g == 0) and np.any(p.epsilon) == 1:
-                gamma_g = p.gamma_g
+                gamma_g = p.gamma_g[: p.T, :]
                 K_g[K_g == 0] = 1.0
             else:
-                gamma_g = p.gamma_g
-            gamma = p.gamma
+                gamma_g = p.gamma_g[: p.T, :]
+            gamma = p.gamma[: p.T, :]
             epsilon = p.epsilon
             Z = p.Z[: p.T, :]
             K_f = np.maximum(K, _FLOOR)
@@ -194,7 +194,7 @@ def get_r(Y, K, p_m, p, method, m=-1):
 
     .. math::
         r_{t} = (1 - \tau^{corp}_t)Z_t^\frac{\varepsilon-1}{\varepsilon}
-        \left[\gamma\frac{Y_t}{K_t}\right]^\frac{1}{\varepsilon} -
+        \left[\gamma_t\frac{Y_t}{K_t}\right]^\frac{1}{\varepsilon} -
         \delta + \tau^{corp}_t\delta^\tau_t + \tau^{inv}_{m,t}
 
     Args:
@@ -215,12 +215,14 @@ def get_r(Y, K, p_m, p, method, m=-1):
         tau_b = p.tau_b[-1, m]
         tau_inv = p.inv_tax_credit[-1, m]
         p_mm = p_m[m]
+        gamma = p.gamma[-1, m]
     else:
         delta_tau = p.delta_tau[: p.T, m].reshape(p.T, 1)
         tau_b = p.tau_b[: p.T, m].reshape(p.T, 1)
         tau_inv = p.inv_tax_credit[: p.T, m].reshape(p.T, 1)
         p_mm = p_m[:, m].reshape(p.T, 1)
-    MPK = get_MPx(Y, K, p.gamma[m], p, method, m)
+        gamma = p.gamma[: p.T, m]
+    MPK = get_MPx(Y, K, gamma, p, method, m)
     r = (
         (1 - tau_b) * p_mm * MPK
         - p.delta
@@ -237,7 +239,8 @@ def get_w(Y, L, p_m, p, method, m=-1):
     parameters using the firm's first order condition for labor demand.
 
     .. math::
-        w_t = Z_t^\frac{\varepsilon-1}{\varepsilon}\left[(1-\gamma-\gamma_g)
+        w_t = Z_t^\frac{\varepsilon-1}{\varepsilon}
+        \left[(1-\gamma_t-\gamma_{g,t})
         \frac{\hat{Y}_t}{\hat{L}_t}\right]^\frac{1}{\varepsilon}
 
     Args:
@@ -255,9 +258,11 @@ def get_w(Y, L, p_m, p, method, m=-1):
     """
     if method == "SS":
         p_mm = p_m[m]
+        labor_share = 1 - p.gamma[-1, m] - p.gamma_g[-1, m]
     else:
         p_mm = p_m[:, m].reshape(p.T, 1)
-    w = p_mm * get_MPx(Y, L, 1 - p.gamma[m] - p.gamma_g[m], p, method, m)
+        labor_share = 1 - p.gamma[: p.T, m] - p.gamma_g[: p.T, m]
+    w = p_mm * get_MPx(Y, L, labor_share, p, method, m)
 
     return w
 
@@ -269,11 +274,11 @@ def get_KLratio_KLonly(r, p, method, m=-1, p_mm=1.0):
     function of K and L.  This is used in the get_w_from_r function.
 
     .. math::
-        \frac{K}{L} = \left(\frac{(1-\gamma)^\frac{1}{\varepsilon}}
+        \frac{K}{L} = \left(\frac{(1-\gamma_t)^\frac{1}{\varepsilon}}
         {\left[\frac{r_t + \delta - \tau_t^{corp}\delta_t^\tau}
-        {(1 - \tau_t^{corp})\gamma^\frac{1}
+        {(1 - \tau_t^{corp})\gamma_t^\frac{1}
         {\varepsilon}Z_t}\right]^{\varepsilon-1} -
-        \gamma^\frac{1}{\varepsilon}}\right)^\frac{\varepsilon}{\varepsilon-1}
+        \gamma_t^\frac{1}{\varepsilon}}\right)^\frac{\varepsilon}{\varepsilon-1}
 
     Args:
         r (array_like): the real interest rate
@@ -291,10 +296,11 @@ def get_KLratio_KLonly(r, p, method, m=-1, p_mm=1.0):
     """
     if method == "SS":
         Z = p.Z[-1, m]
+        gamma = p.gamma[-1, m]
     else:
         length = r.shape[0]
         Z = p.Z[:length, m]
-    gamma = p.gamma[m]
+        gamma = p.gamma[:length, m]
     epsilon = p.epsilon[m]
     if epsilon == 1:
         # Cobb-Douglas case
@@ -327,7 +333,7 @@ def get_KLratio(r, w, p, method, m=-1):
     rate r wage w and parameters.
 
     .. math::
-        \frac{K}{L} = \left(\frac{\gamma}{1 - \gamma - \gamma_g}\right)
+        \frac{K}{L} = \left(\frac{\gamma_t}{1 - \gamma_t - \gamma_{g,t}}\right)
             \left(\frac{w_t}{\frac{r_t + \delta -
             \tau_t^{corp}\delta_t^{\tau}}{1 -
             \tau_t^{corp}}}\right)^\varepsilon
@@ -345,7 +351,13 @@ def get_KLratio(r, w, p, method, m=-1):
 
     """
     cost_of_capital = get_cost_of_capital(r, p, method, m)
-    KLratio = (p.gamma[m] / (1 - p.gamma[m] - p.gamma_g[m])) * (
+    if method == "SS":
+        gamma = p.gamma[-1, m]
+        gamma_g = p.gamma_g[-1, m]
+    else:
+        gamma = p.gamma[: p.T, m]
+        gamma_g = p.gamma_g[: p.T, m]
+    KLratio = (gamma / (1 - gamma - gamma_g)) * (
         w / cost_of_capital
     ) ** p.epsilon[m]
     return KLratio
@@ -362,7 +374,8 @@ def get_MPx(Y, x, share, p, method, m=-1):
     Args:
         Y (array_like): output
         x (array_like): input to production function
-        share (scalar): share of output paid to factor x
+        share (array_like): share of output paid to factor x: a scalar,
+            or one value for each period
         p (OG-Core Specifications object): model parameters
         method (str): adjusts calculation dimensions based on 'SS' or
             'TPI'
@@ -377,6 +390,8 @@ def get_MPx(Y, x, share, p, method, m=-1):
         Z = p.Z[: p.T, m].reshape(p.T, 1)
         Y = Y[: p.T].reshape(p.T, 1)
         x = x[: p.T].reshape(p.T, 1)
+        if np.ndim(share) > 0:
+            share = share[: p.T].reshape(p.T, 1)
     if np.any(x == 0):
         MPx = np.zeros_like(Y)
     else:
@@ -398,12 +413,12 @@ def get_w_from_r(r, p, method, m=-1, p_mm=1.0):
     the open economy demand for capital.
 
     .. math::
-        w = (1-\gamma)^\frac{1}{\varepsilon}Z\left[(\gamma)^\frac{1}
-        {\varepsilon}\left(\frac{(1-\gamma)^\frac{1}{\varepsilon}}
+        w = (1-\gamma_t)^\frac{1}{\varepsilon}Z\left[(\gamma_t)^\frac{1}
+        {\varepsilon}\left(\frac{(1-\gamma_t)^\frac{1}{\varepsilon}}
         {\left[\frac{r + \delta - \tau^{corp}\delta^\tau}{(1 - \tau^{corp})
-        \gamma^\frac{1}{\varepsilon}Z}\right]^{\varepsilon-1} -
-        \gamma^\frac{1}{\varepsilon}}\right) +
-        (1-\gamma)^\frac{1}{\varepsilon}\right]^\frac{1}{\varepsilon-1}
+        \gamma_t^\frac{1}{\varepsilon}Z}\right]^{\varepsilon-1} -
+        \gamma_t^\frac{1}{\varepsilon}}\right) +
+        (1-\gamma_t)^\frac{1}{\varepsilon}\right]^\frac{1}{\varepsilon-1}
 
     Args:
         r (array_like): the real interest rate
@@ -425,9 +440,10 @@ def get_w_from_r(r, p, method, m=-1, p_mm=1.0):
 
     if method == "TPI":
         Z = p.Z[: p.T, m]
+        gamma = p.gamma[: p.T, m]
     else:
         Z = p.Z[-1, m]
-    gamma = p.gamma[m]
+        gamma = p.gamma[-1, m]
     epsilon = p.epsilon[m]
     if epsilon == 1:
         # Cobb-Douglas case
@@ -460,12 +476,15 @@ def get_unit_cost_KLonly(w, r, p, method, m=-1):
     method, m))`` returns w.
 
     .. math::
-        c_{m,t} = \frac{1}{Z_{m,t}}\left[\gamma_m\rho_{m,t}^{1-\varepsilon_m}
-        + (1-\gamma_m)w_t^{1-\varepsilon_m}\right]^\frac{1}{1-\varepsilon_m}
+        c_{m,t} = \frac{1}{Z_{m,t}}\left[
+        \gamma_{m,t}\rho_{m,t}^{1-\varepsilon_m}
+        + (1-\gamma_{m,t})w_t^{1-\varepsilon_m}
+        \right]^\frac{1}{1-\varepsilon_m}
 
     and, in the Cobb-Douglas case,
-    :math:`c_{m,t} = \frac{1}{Z_{m,t}}\left(\frac{\rho_{m,t}}{\gamma_m}
-    \right)^{\gamma_m}\left(\frac{w_t}{1-\gamma_m}\right)^{1-\gamma_m}`,
+    :math:`c_{m,t} = \frac{1}{Z_{m,t}}\left(\frac{\rho_{m,t}}{\gamma_{m,t}}
+    \right)^{\gamma_{m,t}}
+    \left(\frac{w_t}{1-\gamma_{m,t}}\right)^{1-\gamma_{m,t}}`,
     with :math:`\rho_{m,t}` the cost of capital.
 
     Args:
@@ -481,9 +500,11 @@ def get_unit_cost_KLonly(w, r, p, method, m=-1):
     rho = get_cost_of_capital(r, p, method, m)
     if method == "SS":
         Z = p.Z[-1, m]
+        gamma = p.gamma[-1, m]
     else:
-        Z = p.Z[: np.asarray(r).shape[0], m]
-    gamma = p.gamma[m]
+        length = np.asarray(r).shape[0]
+        Z = p.Z[:length, m]
+        gamma = p.gamma[:length, m]
     epsilon = p.epsilon[m]
     if epsilon == 1:
         return ((rho / gamma) ** gamma * (w / (1 - gamma)) ** (1 - gamma)) / Z
@@ -572,7 +593,7 @@ def get_L_from_Y(w, Y, p, method):
     Find aggregate labor L from output Y and wages w
 
     .. math::
-        L_{t} = \frac{(1 - \gamma - \gamma_g) Z_{t}^{\varepsilon-1}
+        L_{t} = \frac{(1 - \gamma_t - \gamma_{g,t}) Z_{t}^{\varepsilon-1}
         Y_{t}}{w_{t}^{\varepsilon}}
 
     Args:
@@ -588,9 +609,11 @@ def get_L_from_Y(w, Y, p, method):
     """
     if method == "SS":
         Z = p.Z[-1]
+        labor_share = 1 - p.gamma[-1] - p.gamma_g[-1]
     else:
         Z = p.Z[: p.T]
-    L = ((1 - p.gamma - p.gamma_g) * Z ** (p.epsilon - 1) * Y) / (w**p.epsilon)
+        labor_share = 1 - p.gamma[: p.T] - p.gamma_g[: p.T]
+    L = (labor_share * Z ** (p.epsilon - 1) * Y) / (w**p.epsilon)
 
     return L
 
@@ -672,7 +695,7 @@ def get_pm(w, Y_vec, L_vec, p, method):
     Find prices for outputs from each industry.
 
     .. math::
-         p_{m,t}=\frac{w_{t}}{\left((1-\gamma_m-\gamma_{g,m})
+         p_{m,t}=\frac{w_{t}}{\left((1-\gamma_{m,t}-\gamma_{g,m,t})
         \frac{\hat{Y}_{m,t}}{\hat{L}_{m,t}}\right)^{\varepsilon_m}}
 
     Args:
@@ -689,14 +712,16 @@ def get_pm(w, Y_vec, L_vec, p, method):
         Y = Y_vec.reshape(1, p.M)
         L = L_vec.reshape(1, p.M)
         T = 1
+        labor_share = 1 - p.gamma[-1, :] - p.gamma_g[-1, :]
     else:
         Y = Y_vec.reshape((p.T, p.M))
         L = L_vec.reshape((p.T, p.M))
         T = p.T
+        labor_share = 1 - p.gamma[: p.T, :] - p.gamma_g[: p.T, :]
     p_m = np.zeros((T, p.M))
     for m in range(p.M):  # TODO: try to get rid of this loop
         MPL = get_MPx(
-            Y[:, m], L[:, m], 1 - p.gamma[m] - p.gamma_g[m], p, method, m
+            Y[:, m], L[:, m], labor_share[..., m], p, method, m
         ).reshape(T)
         p_m[:, m] = w / MPL
     if method == "SS":
@@ -709,7 +734,7 @@ def get_KY_ratio(r, p_m, p, method, m=-1):
     Get capital output ratio from FOC for interest rate.
 
     .. math::
-        \frac{\hat{K}_{m,t}}{\hat{Y}_{m,t}}=\gamma_{m}
+        \frac{\hat{K}_{m,t}}{\hat{Y}_{m,t}}=\gamma_{m,t}
         \left(\frac{p_{m,t}Z_{m,t}^{\frac{\varepsilon_m-1}
         {\varepsilon_m}}}{\rho_{m,t}}\right)^{\varepsilon_m}
 
@@ -725,7 +750,7 @@ def get_KY_ratio(r, p_m, p, method, m=-1):
     cost_of_capital = get_cost_of_capital(r, p, method, m)
     if method == "SS":
         KY_ratio = (
-            p.gamma[m]
+            p.gamma[-1, m]
             * (
                 (p_m[m] * p.Z[-1, m] ** ((p.epsilon[m] - 1) / p.epsilon[m]))
                 / cost_of_capital
@@ -734,7 +759,7 @@ def get_KY_ratio(r, p_m, p, method, m=-1):
         )
     else:
         KY_ratio = (
-            p.gamma[m]
+            p.gamma[: p.T, m]
             * (
                 (
                     p_m[:, m]
@@ -755,11 +780,11 @@ def solve_L(Y, K, K_g, p, method, m=-1):
     .. math::
          \hat{L}_{m,t} = \left(\frac{\left(\frac{\hat{Y}_{m,t}}
             {Z_{m,t}}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} -
-            \gamma_{m}^{\frac{1}{\varepsilon_m}}\hat{K}_{m,t}^
+            \gamma_{m,t}^{\frac{1}{\varepsilon_m}}\hat{K}_{m,t}^
             {\frac{\varepsilon_m-1}{\varepsilon_m}} -
-            \gamma_{g,m}^{\frac{1}{\varepsilon_m}}\hat{K}_{g,m,t}^
+            \gamma_{g,m,t}^{\frac{1}{\varepsilon_m}}\hat{K}_{g,m,t}^
             {\frac{\varepsilon_m-1}{\varepsilon_m}}}
-            {(1-\gamma_m-\gamma_{g,m})^{\frac{1}{\varepsilon_m}}}
+            {(1-\gamma_{m,t}-\gamma_{g,m,t})^{\frac{1}{\varepsilon_m}}}
             \right)^{\frac{\varepsilon_m}{\varepsilon_m-1}}
 
     Args:
@@ -775,13 +800,15 @@ def solve_L(Y, K, K_g, p, method, m=-1):
         L (array_like): labor demand each industry
 
     """
-    gamma = p.gamma[m]
-    gamma_g = p.gamma_g[m]
     epsilon = p.epsilon[m]
     if method == "SS":
         Z = p.Z[-1, m]
+        gamma = p.gamma[-1, m]
+        gamma_g = p.gamma_g[-1, m]
     else:
         Z = p.Z[: p.T, m]
+        gamma = p.gamma[: p.T, m]
+        gamma_g = p.gamma_g[: p.T, m]
     try:
         if K_g == 0:
             K_g = 1.0
@@ -817,12 +844,12 @@ def get_L_from_KLratio(Y, KLratio, K_g, p, method, m=-1):
     .. math::
         \hat{L}_{m,t} = \left(\frac{\left(\frac{\hat{Y}_{m,t}}
         {Z_{m,t}}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} -
-        \gamma_{g,m}^{\frac{1}{\varepsilon_m}}\hat{K}_{g,m,t}^
+        \gamma_{g,m,t}^{\frac{1}{\varepsilon_m}}\hat{K}_{g,m,t}^
         {\frac{\varepsilon_m-1}{\varepsilon_m}}}
-        {\gamma_{m}^{\frac{1}{\varepsilon_m}}
+        {\gamma_{m,t}^{\frac{1}{\varepsilon_m}}
         \left(\frac{\hat{K}_{m,t}}{\hat{L}_{m,t}}\right)^
         {\frac{\varepsilon_m-1}{\varepsilon_m}} +
-        (1-\gamma_m-\gamma_{g,m})^{\frac{1}{\varepsilon_m}}}
+        (1-\gamma_{m,t}-\gamma_{g,m,t})^{\frac{1}{\varepsilon_m}}}
         \right)^{\frac{\varepsilon_m}{\varepsilon_m-1}}
 
     Args:
@@ -837,14 +864,17 @@ def get_L_from_KLratio(Y, KLratio, K_g, p, method, m=-1):
     Returns:
         L (array_like): labor demand of industry m
     """
-    gamma = p.gamma[m]
     epsilon = p.epsilon[m]
     if method == "SS":
         Z = p.Z[-1, m]
+        gamma = p.gamma[-1, m]
+        gamma_g = p.gamma_g[-1, m]
     else:
         Z = p.Z[: p.T, m]
+        gamma = p.gamma[: p.T, m]
+        gamma_g = p.gamma_g[: p.T, m]
     # public capital drops out of production when there is none
-    gamma_g = np.where(np.asarray(K_g) == 0, 0.0, p.gamma_g[m])
+    gamma_g = np.where(np.asarray(K_g) == 0, 0.0, gamma_g)
     K_g = np.where(np.asarray(K_g) == 0, 1.0, K_g)
     if epsilon == 1:
         L = (Y / (Z * KLratio**gamma * K_g**gamma_g)) ** (1 / (1 - gamma_g))

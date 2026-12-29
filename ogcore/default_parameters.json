@@ -461,16 +461,16 @@
     "gamma": {
         "title": "Capital's share of output in firm production function",
         "description": "Capital's share of output in firm production function.",
-        "short_description": "Capital share of income by industry",
-        "param_notation": "$\\gamma_m$",
+        "short_description": "Capital share of income by industry and year",
+        "param_notation": "$\\gamma_{m,t}$",
         "section_1": "Firm Parameters",
         "section_2": "Production Function",
-        "notes": "Historical value in U.S. is about 0.33, but Elsby, Hobijn, and Sahin (BPEA, 2013) find capital's share is increasing, so default value is above this.",
+        "notes": "Historical value in U.S. is about 0.33, but Elsby, Hobijn, and Sahin (BPEA, 2013) find capital's share is increasing, so default value is above this.  Enter a list with one value per industry to hold the shares constant over time, or a list of such lists, one for each year of the time path, starting with the first; the last year given continues for the rest of the time path and in the steady state.",
         "type": "float",
-        "number_dims": 1,
+        "number_dims": 2,
         "value": [
             {
-                "value": [0.35]
+                "value": [[0.35]]
             }
         ],
         "validators": {
@@ -483,16 +483,16 @@
     "gamma_g": {
         "title": "Public capital's share of output in firm production function",
         "description": "Public capital's share of output in firm production function.",
-        "short_description": "Public capital's share of output in firm production function by industry",
-        "param_notation": "$\\gamma_{g,m}$",
+        "short_description": "Public capital's share of output in firm production function by industry and year",
+        "param_notation": "$\\gamma_{g,m,t}$",
         "section_1": "Firm Parameters",
         "section_2": "Production Function",
-        "notes": "",
+        "notes": "Enter a list with one value per industry to hold the shares constant over time, or a list of such lists, one for each year of the time path, starting with the first; the last year given continues for the rest of the time path and in the steady state.",
         "type": "float",
-        "number_dims": 1,
+        "number_dims": 2,
         "value": [
             {
-                "value": [0.0]
+                "value": [[0.0]]
             }
         ],
         "validators": {

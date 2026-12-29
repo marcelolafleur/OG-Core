@@ -12,18 +12,20 @@ The production side of the `OG-Core` model is populated by $M$ industries indexe
   :label: EqFirmsCESprodfun
     \begin{split}
       Y_{m,t} &= F(K_{m,t}, K_{g,m,t}, L_{m,t}) \\
-      &\equiv Z_{m,t}\biggl[(\gamma_m)^\frac{1}{\varepsilon_m}(K_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m} + (\gamma_{g,m})^\frac{1}{\varepsilon_m}(K_{g,m,t})^\frac{\varepsilon_m-1}{\varepsilon_m} + \\
-      &\quad\quad\quad\quad\quad(1-\gamma_m-\gamma_{g,m})^\frac{1}{\varepsilon_m}(e^{g_y t}L_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m}\biggr]^\frac{\varepsilon_m}{\varepsilon_m-1} \quad\forall m,t
+      &\equiv Z_{m,t}\biggl[(\gamma_{m,t})^\frac{1}{\varepsilon_m}(K_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m} + (\gamma_{g,m,t})^\frac{1}{\varepsilon_m}(K_{g,m,t})^\frac{\varepsilon_m-1}{\varepsilon_m} + \\
+      &\quad\quad\quad\quad\quad(1-\gamma_{m,t}-\gamma_{g,m,t})^\frac{1}{\varepsilon_m}(e^{g_y t}L_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m}\biggr]^\frac{\varepsilon_m}{\varepsilon_m-1} \quad\forall m,t
     \end{split}
   ```
 
-  where $Z_{m,t}$ is an exogenous scale parameter (total factor productivity) that can be time dependent, $\gamma_m$ represents private capital's share of income, $\gamma_{g,m}$ is public capital's share of income, and $\varepsilon_m$ is the constant elasticity of substitution among the two types of capital and labor. We have included constant productivity growth rate $g_y$ as the rate of labor augmenting technological progress.
+  where $Z_{m,t}$ is an exogenous scale parameter (total factor productivity) that can be time dependent, $\gamma_{m,t}$ represents private capital's share of income (`gamma`), $\gamma_{g,m,t}$ is public capital's share of income (`gamma_g`), and $\varepsilon_m$ is the constant elasticity of substitution among the two types of capital and labor. We have included constant productivity growth rate $g_y$ as the rate of labor augmenting technological progress.
+
+  The capital shares may vary over the time path, for example when an industry moves to a more capital-intensive technology. Firms rent capital and hire labor every period, so each period's demand for capital and labor depends only on that period's shares. The last value of the path continues for the rest of the time path and in the steady state. Changing a share while holding $Z_{m,t}$ fixed also changes the industry's unit cost, by an amount that depends on the units in which capital and labor are measured. To change how capital-intensive an industry is without also changing its cost, change $Z_{m,t}$ at the same time. When $\varepsilon_m$ is not one, $\gamma_{m,t}$ and $\gamma_{g,m,t}$ are weights in the production function, and capital's share of income also depends on prices and on $Z_{m,t}$.
 
   A nice feature of the CES production function is that the Cobb-Douglas production function is a nested case for $\varepsilon_m=1$.[^Kg0_case]
 
   ```{math}
   :label: EqFirmsCDprodfun
-    Y_{m,t} = Z_{m,t} (K_{m,t})^{\gamma_m} (K_{g,m,t})^{\gamma_{g,m}}(e^{g_y t}L_{m,t})^{1-\gamma_m-\gamma_{g,m}} \quad\forall m,t \quad\text{for}\quad \varepsilon_m=1
+    Y_{m,t} = Z_{m,t} (K_{m,t})^{\gamma_{m,t}} (K_{g,m,t})^{\gamma_{g,m,t}}(e^{g_y t}L_{m,t})^{1-\gamma_{m,t}-\gamma_{g,m,t}} \quad\forall m,t \quad\text{for}\quad \varepsilon_m=1
   ```
 
 Industry $M$ in the model is unique in two respects. First, by default we define industry $M$ goods as the numeraire in OG-Core, so all prices are relative to the price of a unit of industry $M$ goods. Second, by default industry $M$ is the only industry producing private capital goods. Household consumption goods, government consumption goods, infrastructure investment goods and, through an optional last row of the input-output matrix, private capital goods may each combine output from all $M$ industries. When several industries make the capital good, one unit of capital is a fixed bundle of $\pi_{I+3,m}$ units of each industry's output (the last row of the input-output matrix), and this bundle is the numeraire instead: $\sum_m \pi_{I+3,m}p_{m,t}=1$ in every period, and industry $M$'s price $p_{M,t}$ is no longer one. Because capital keeps a price of one, the firms' capital condition, capital-market clearing and the portfolio return keep their usual form. In either case, industry $M$ is the one that meets the foreign flows, unless there is foreign trade by industry (see Chapter {ref}`Chap_MarkClr`).
@@ -51,12 +53,12 @@ Industry $M$ in the model is unique in two respects. First, by default we define
 
   ```{math}
   :label: EqFirmFOC_L
-    w_t = e^{g_y t}p_{m,t}(Z_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m}\left[(1-\gamma_m-\gamma_{g,m})\frac{Y_{m,t}}{e^{g_y t}L_{m,t}}\right]^\frac{1}{\varepsilon_m} \quad\forall m,t
+    w_t = e^{g_y t}p_{m,t}(Z_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m}\left[(1-\gamma_{m,t}-\gamma_{g,m,t})\frac{Y_{m,t}}{e^{g_y t}L_{m,t}}\right]^\frac{1}{\varepsilon_m} \quad\forall m,t
   ```
 
   ```{math}
   :label: EqFirmFOC_K
-    r_t = (1 - \tau^{corp}_{m,t})p_{m,t}(Z_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m}\left[\gamma_m\frac{Y_{m,t}}{K_{m,t}}\right]^\frac{1}{\varepsilon_m} - \delta_{M,t} + \tau^{corp}_{m,t}\delta^\tau_{m,t} + \tau^{inv}_{m,t}\delta_{M,t} \quad\forall m,t
+    r_t = (1 - \tau^{corp}_{m,t})p_{m,t}(Z_{m,t})^\frac{\varepsilon_m-1}{\varepsilon_m}\left[\gamma_{m,t}\frac{Y_{m,t}}{K_{m,t}}\right]^\frac{1}{\varepsilon_m} - \delta_{M,t} + \tau^{corp}_{m,t}\delta^\tau_{m,t} + \tau^{inv}_{m,t}\delta_{M,t} \quad\forall m,t
   ```
 
   Note that the presence of the public capital good creates economic rents. These rents will accrue to the owners of capital via the financial intermediary. See Section Chapter {ref}`Chap_FinInt` for more details on the determination of the return to the household's portfolio. Because public capital is exogenous to the firm's decisions, the optimality condition for capital demand {eq}`EqFirmFOC_K` is only affected by public capital $K_{g,m,t}$ through the $Y_{m,t}$ term.
@@ -89,7 +91,7 @@ Industry $M$ in the model is unique in two respects. First, by default we define
 
   ```{math}
   :label: EqFirmsMPKg_opt
-    MPK_{g,m,t} =  \left(Z_{m,t}\right)^{\frac{\varepsilon_m - 1}{\varepsilon_m}}\left(\gamma_{g,m}\frac{Y_{m,t}}{K_{g,m,t}}\right)^{\frac{1}{\varepsilon_m}} \quad\forall m,t
+    MPK_{g,m,t} =  \left(Z_{m,t}\right)^{\frac{\varepsilon_m - 1}{\varepsilon_m}}\left(\gamma_{g,m,t}\frac{Y_{m,t}}{K_{g,m,t}}\right)^{\frac{1}{\varepsilon_m}} \quad\forall m,t
   ```
 
   If we plug the expressions for $MPK_{m,t}$, $MPK_{g,m,t}$, and $MPL_{m,t}$ from {eq}`EqFirmsMPK_opt`, {eq}`EqFirmsMPKg_opt`, and {eq}`EqFirmsMPL_opt`, respectively, into the total revenue $Y_{m,t}$ decomposition in {eq}`EqFirmsMargRevEq` and then substitute that into the profit function {eq}`EqFirmsProfit`, we see that positive economic rents arise when public capital is positive $K_{g,m,t}>0$.
@@ -123,7 +125,7 @@ Industry $M$ in the model is unique in two respects. First, by default we define
 
   This section contains the footnotes for this chapter.
 
-  [^Kg0_case]: It is important to note a special case of the Cobb-Douglas ($\varepsilon_m=1$) production function that we have to manually restrict. The inputs of production of private capital $K_{m,t}$ and labor $L_{m,t}$ are endogenous and have characteristics of the model that naturally bound them away from zero. But public capital $K_{g,m,t}$, although it is a function of endogenous variables in {eq}`EqUnbalGBC_Igt` and {eq}`EqUnbalGBC_Igmt`, can be exogenously set to zero as a policy parameter choice by setting $\alpha_{I,t}=0$ or $\alpha_{I,m,t}=0$. In the Cobb-Douglas case of the production function $\varepsilon_m=1$ {eq}`EqFirmsCDprodfun`, $K_{g,m,t}=0$ would zero out production and break the model. In the case when $\varepsilon_m=1$ and $K_{g,m,t}=0$, we set $\gamma_{g,m}=0$, thereby restricting the production function to only depend on private capital $K_{m,t}$ and labor $L_{m,t}$. This necessary restriction limits us from performing experiments in the model of the effect of changing $K_{g,m,t}=0$ to $K_{g,m,t}>0$ or vice versa in the $\varepsilon_m=1$ case.
+  [^Kg0_case]: It is important to note a special case of the Cobb-Douglas ($\varepsilon_m=1$) production function that we have to manually restrict. The inputs of production of private capital $K_{m,t}$ and labor $L_{m,t}$ are endogenous and have characteristics of the model that naturally bound them away from zero. But public capital $K_{g,m,t}$, although it is a function of endogenous variables in {eq}`EqUnbalGBC_Igt` and {eq}`EqUnbalGBC_Igmt`, can be exogenously set to zero as a policy parameter choice by setting $\alpha_{I,t}=0$ or $\alpha_{I,m,t}=0$. In the Cobb-Douglas case of the production function $\varepsilon_m=1$ {eq}`EqFirmsCDprodfun`, $K_{g,m,t}=0$ would zero out production and break the model. In the case when $\varepsilon_m=1$ and $K_{g,m,t}=0$, we set $\gamma_{g,m,t}=0$, thereby restricting the production function to only depend on private capital $K_{m,t}$ and labor $L_{m,t}$. This necessary restriction limits us from performing experiments in the model of the effect of changing $K_{g,m,t}=0$ to $K_{g,m,t}>0$ or vice versa in the $\varepsilon_m=1$ case.
 
   [^delta_M]: Because capital is a single good (the output of the $M$th industry by default, or the bundle of industries' output in the last row of the input-output matrix) and that good is the numeraire, the only depreciation rate that matters or can be nonzero is that of the capital good, written $\delta_{M,t}$.
 
