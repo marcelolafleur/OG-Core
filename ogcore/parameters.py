@@ -122,6 +122,38 @@ def _rename_deprecated_params(revision):
     return revision
 
 
+# Parameters by industry that may also vary over the time path, and still
+# accept a list with one value per industry, held constant over time
+INDUSTRY_PARAMS_NOW_TIME_PATHS = ["gamma", "gamma_g"]
+
+
+def _industry_to_time_path(revision):
+    """
+    Give a list with one value per industry, for a parameter in
+    ``INDUSTRY_PARAMS_NOW_TIME_PATHS``, the time path by industry shape
+    its schema expects, so revisions written before the parameter could
+    vary over time still validate: the list becomes the first year,
+    which ``extrapolate_array`` holds constant over the time path.
+
+    Args:
+        revision (dict): `PARAM: VALUE` pairs
+
+    Returns:
+        revision (dict): the revision with such values reshaped; the
+            caller's dict is left unchanged
+    """
+    reshaped = {
+        name: [np.asarray(revision[name], dtype=float).tolist()]
+        for name in INDUSTRY_PARAMS_NOW_TIME_PATHS
+        if name in revision
+        and np.ndim(revision[name]) == 1
+        and all(_is_number(value) for value in revision[name])
+    }
+    if not reshaped:
+        return revision
+    return {**revision, **reshaped}
+
+
 class Specifications(paramtools.Parameters):
     """
     Inherits ParamTools Parameters abstract base class.
@@ -355,6 +387,8 @@ class Specifications(paramtools.Parameters):
         # Deal with parameters that vary across industry and over time
         tp_param_list2 = [
             "Z",
+            "gamma",
+            "gamma_g",
             "delta_tau_annual",
             "cit_rate",
             "inv_tax_credit",
@@ -1224,6 +1258,7 @@ class Specifications(paramtools.Parameters):
             # a JSON string or a path to a JSON file
             revision = self.read_params(revision)
         revision = _rename_deprecated_params(revision)
+        revision = _industry_to_time_path(revision)
         # Pension regimes are a list of dicts, which paramtools cannot
         # validate, so set them aside and check them in
         # _build_cohort_pension_arrays (called by compute_default_params)
