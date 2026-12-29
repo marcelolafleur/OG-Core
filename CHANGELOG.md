@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- The capital shares of the production function, `gamma` and `gamma_g`, may vary over the time path as well as by industry, like `Z`, so a scenario can model an industry that becomes more or less capital intensive. Enter one list of industry values per year; the last year continues for the rest of the time path and in the steady state. A list with one value per industry still loads, as the same shares in every year, so existing parameter files and results are unchanged. `Specifications` now expands both to (T + S) x M arrays (they were length M), so code that indexes `p.gamma` or `p.gamma_g` directly must be updated. Adds tests and documents the use in the parameter and firm chapters. See Issue [#1137](https://github.com/PSLmodels/OG-Core/issues/1137).
+
 ## [0.26.0] - Unreleased
 
 ### Added

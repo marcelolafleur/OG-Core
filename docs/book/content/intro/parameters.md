@@ -225,7 +225,7 @@ _Out-of-Range Action:_ error
 
 ####  `gamma`  
 _Description:_ Capital's share of output in firm production function.  
-_Notes:_ Historical value in U.S. is about 0.33, but Elsby, Hobijn, and Sahin (BPEA, 2013) find capital's share is increasing, so default value is above this.  
+_Notes:_ Historical value in U.S. is about 0.33, but Elsby, Hobijn, and Sahin (BPEA, 2013) find capital's share is increasing, so default value is above this.  Enter a list with one value per industry to hold the shares constant over time, or a list of such lists, one for each year of the time path, starting with the first; the last year given continues for the rest of the time path and in the steady state.  
 _Value Type:_ float  
 _Valid Range:_ min = 0.0 and max = 1.0  
 _Out-of-Range Action:_ error  
@@ -233,6 +233,7 @@ _Out-of-Range Action:_ error
 
 ####  `gamma_g`  
 _Description:_ Public capital's share of output in firm production function.  
+_Notes:_ Enter a list with one value per industry to hold the shares constant over time, or a list of such lists, one for each year of the time path, starting with the first; the last year given continues for the rest of the time path and in the steady state.  
 _Value Type:_ float  
 
 

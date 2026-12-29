@@ -1,6 +1,7 @@
 import os
 import json
 import tempfile
+import paramtools
 import pytest
 import numpy as np
 from ogcore.parameters import Specifications, revision_warnings_errors
@@ -102,6 +103,37 @@ def test_D_ext_parameters_extended_and_converted():
     years_per_period = (specs.ending_age - specs.starting_age) / specs.S
     assert np.isclose(specs.r_D_ext[0], 1.01**years_per_period - 1)
     assert np.isclose(specs.r_D_ext[-1], 0.98**years_per_period - 1)
+
+
+@pytest.mark.parametrize("name", ["gamma", "gamma_g"])
+def test_capital_shares_extended_over_time_path(name):
+    # One value per industry is held constant over time, and a path by
+    # year keeps its last year for the rest of the time path
+    base = {
+        "M": 3,
+        "I": 1,
+        "io_matrix": [[0.2, 0.3, 0.5]],
+        "initial_Kg_ratio": 0.1,
+    }
+    shares = [0.1, 0.2, 0.3]
+    revision = {**base, name: shares}
+    p = Specifications()
+    p.update_specifications(revision)
+    assert getattr(p, name).shape == (p.T + p.S, 3)
+    assert np.all(getattr(p, name) == shares)
+    assert revision[name] == [0.1, 0.2, 0.3]  # caller's dict unchanged
+
+    path = [[0.1, 0.2, 0.3], [0.15, 0.2, 0.3], [0.18, 0.2, 0.25]]
+    p = Specifications()
+    p.update_specifications({**base, name: path})
+    assert np.all(getattr(p, name)[:3] == path)
+    assert np.all(getattr(p, name)[3:] == path[-1])
+
+    # values are checked in every year, not only the first
+    with pytest.raises(paramtools.ValidationError):
+        Specifications().update_specifications(
+            {**base, name: [[0.1, 0.2, 0.3], [0.1, 0.2, 1.3]]}
+        )
 
 
 def test_tau_payroll_extended_over_T_and_J():

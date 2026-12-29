@@ -1526,7 +1526,12 @@ def _run_TPI(p, client=None):
     for m in range(p.M):
         MPKg[:, m] = np.squeeze(
             firm.get_MPx(
-                Y_vec_init[: p.T, m], K_g[: p.T], p.gamma_g[m], p, "TPI", m
+                Y_vec_init[: p.T, m],
+                K_g[: p.T],
+                p.gamma_g[: p.T, m],
+                p,
+                "TPI",
+                m,
             )
         )
     r_p[: p.T] = aggr.get_r_p(
@@ -2094,7 +2099,12 @@ def _run_TPI(p, client=None):
         for m in range(p.M):
             MPKg_vec[:, m] = np.squeeze(
                 firm.get_MPx(
-                    Y_vec[: p.T, m], K_g[: p.T], p.gamma_g[m], p, "TPI", m
+                    Y_vec[: p.T, m],
+                    K_g[: p.T],
+                    p.gamma_g[: p.T, m],
+                    p,
+                    "TPI",
+                    m,
                 )
             )
 

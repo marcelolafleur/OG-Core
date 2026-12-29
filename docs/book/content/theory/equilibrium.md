@@ -139,18 +139,18 @@ The computational algorithm for solving for the steady-state follows the steps b
            ```
 
            Thus, any of the first $M-1$ industries may supply inputs to household consumption, government consumption, infrastructure investment and, with the optional last row of the input-output matrix, private investment $\bar{I}_M$ (domestic and foreign-owned, {eq}`EqStnrzMarkClrGoods_IMt`; otherwise $\pi_{I+3,m}=0$ for $m<M$). The corresponding IO shares may be zero; they are not restricted to industry $M$. With foreign trade by industry, the output required from each industry is instead the domestic share of these demands plus its exports, {eq}`EqMarkClrTrade_Goods`.
-        2. At an interest rate $\bar{r}$ and wage $\bar{w}$, the ratio of the firms' FOCs for capital and labor, {eq}`EqStnrzFOC_K` and {eq}`EqStnrzFOC_L`, gives the capital-labor ratio: $\frac{\bar{K}_m}{\bar{L}_m} = \frac{\gamma_m}{1-\gamma_m-\gamma_{g,m}}\left[\frac{\bar{w}\left(1 - \bar{\tau}^{corp}_m\right)}{\bar{r} +\bar{\delta}_M - \bar{\tau}^{corp}_m\bar{\delta}^{\tau}_m - \bar{\tau}^{inv}_m\bar{\delta}_M}\right]^{\varepsilon_m}$
+        2. At an interest rate $\bar{r}$ and wage $\bar{w}$, the ratio of the firms' FOCs for capital and labor, {eq}`EqStnrzFOC_K` and {eq}`EqStnrzFOC_L`, gives the capital-labor ratio: $\frac{\bar{K}_m}{\bar{L}_m} = \frac{\bar{\gamma}_m}{1-\bar{\gamma}_m-\bar{\gamma}_{g,m}}\left[\frac{\bar{w}\left(1 - \bar{\tau}^{corp}_m\right)}{\bar{r} +\bar{\delta}_M - \bar{\tau}^{corp}_m\bar{\delta}^{\tau}_m - \bar{\tau}^{inv}_m\bar{\delta}_M}\right]^{\varepsilon_m}$
         3. Labor demand can be found from the production function:
            ```{math}
            :label: EqSS_solveL
-             \bar{L}_{m} = \left(\frac{\left(\frac{\bar{Y}_m}{\bar{Z}_m}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} - \gamma_{g,m}^{\frac{1}{\varepsilon_m}}\bar{K}_{g,m}^{\frac{\varepsilon_m-1}{\varepsilon_m}}}{\gamma_{m}^{\frac{1}{\varepsilon_m}}\left(\frac{\bar{K}_m}{\bar{L}_m}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} + (1-\gamma_m-\gamma_{g,m})^{\frac{1}{\varepsilon_m}}}\right)^{\frac{\varepsilon_m}{\varepsilon_m-1}}
+             \bar{L}_{m} = \left(\frac{\left(\frac{\bar{Y}_m}{\bar{Z}_m}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} - \bar{\gamma}_{g,m}^{\frac{1}{\varepsilon_m}}\bar{K}_{g,m}^{\frac{\varepsilon_m-1}{\varepsilon_m}}}{\bar{\gamma}_{m}^{\frac{1}{\varepsilon_m}}\left(\frac{\bar{K}_m}{\bar{L}_m}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} + (1-\bar{\gamma}_m-\bar{\gamma}_{g,m})^{\frac{1}{\varepsilon_m}}}\right)^{\frac{\varepsilon_m}{\varepsilon_m-1}}
            ```
         4. Capital demand can thus be found: $\bar{K}_{m} = \frac{\bar{K}_m}{\bar{L}_m} * \bar{L}_m$
         5. Use the steady-state world interest rate $\bar{r}^*$ and labor demand $\bar{L}_m$ to solve for private capital demand at the world interest rate $\bar{K}_m^{r^*}$ using the steady-state version of {eq}`EqFirmsMPKg_opt`
 
            ```{math}
            :label: EqSS_MPKg
-             \bar{K}_m^{r^*} = \bar{L}_m\left(\frac{\bar{w}}{\frac{\bar{r} + \bar{\delta}_M - \bar{\tau}^{corp}_m\bar{\delta}^{\tau}_m - \bar{\tau}^{inv}_m\bar{\delta}_M}{1 - \bar{\tau}^{corp}_m}}\right)^{\varepsilon_m} \frac{\gamma_m}{(1 - \gamma_m - \gamma_{g,m})}
+             \bar{K}_m^{r^*} = \bar{L}_m\left(\frac{\bar{w}}{\frac{\bar{r} + \bar{\delta}_M - \bar{\tau}^{corp}_m\bar{\delta}^{\tau}_m - \bar{\tau}^{inv}_m\bar{\delta}_M}{1 - \bar{\tau}^{corp}_m}}\right)^{\varepsilon_m} \frac{\bar{\gamma}_m}{(1 - \bar{\gamma}_m - \bar{\gamma}_{g,m})}
            ```
 
     17. Determine factor demands and output for industry $M$:
@@ -389,12 +389,12 @@ The stationary non-steady state (transition path) solution algorithm has followi
        ```
 
        Hence the first $M-1$ industries, as well as industry $M$, may produce inputs used for government consumption, infrastructure investment and, with the optional last row of the input-output matrix, private investment $\hat{I}_{M,t}$ (domestic and foreign-owned, {eq}`EqStnrzMarkClrGoods_IMt`; otherwise $\pi_{I+3,m}=0$ for $m<M$). With foreign trade by industry, the output required from each industry is instead the domestic share of these demands plus its exports, {eq}`EqMarkClrTrade_Goods`.
-    2. At an interest rate $r_t$ and wage $\hat{w}_t$, the ratio of the firms' FOCs for capital and labor gives the capital-labor ratio: $\frac{\hat{K}_{m,t}}{\hat{L}_{m,t}} = \frac{\gamma_m}{1-\gamma_m-\gamma_{g,m}}\left[\frac{\hat{w}_t(1-\tau^{corp}_{m,t})}{r_t + \delta_{M,t} - \tau^{corp}_{m,t}\delta^{\tau}_{m,t} - \tau^{inv}_{m,t}\delta_{M,t}}\right]^{\varepsilon_m}$
+    2. At an interest rate $r_t$ and wage $\hat{w}_t$, the ratio of the firms' FOCs for capital and labor gives the capital-labor ratio: $\frac{\hat{K}_{m,t}}{\hat{L}_{m,t}} = \frac{\gamma_{m,t}}{1-\gamma_{m,t}-\gamma_{g,m,t}}\left[\frac{\hat{w}_t(1-\tau^{corp}_{m,t})}{r_t + \delta_{M,t} - \tau^{corp}_{m,t}\delta^{\tau}_{m,t} - \tau^{inv}_{m,t}\delta_{M,t}}\right]^{\varepsilon_m}$
     3. Labor demand can be found from the production function:
 
       ```{math}
       :label: EqTPI_solveL
-        \hat{L}_{m,t} = \left(\frac{\left(\frac{\hat{Y}_{m,t}}{Z_{m,t}}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} - \gamma_{g,m}^{\frac{1}{\varepsilon_m}}\hat{K}_{g,m,t}^{\frac{\varepsilon_m-1}{\varepsilon_m}}}{\gamma_{m}^{\frac{1}{\varepsilon_m}}\left(\frac{\hat{K}_{m,t}}{\hat{L}_{m,t}}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} + (1-\gamma_m-\gamma_{g,m})^{\frac{1}{\varepsilon_m}}}\right)^{\frac{\varepsilon_m}{\varepsilon_m-1}}
+        \hat{L}_{m,t} = \left(\frac{\left(\frac{\hat{Y}_{m,t}}{Z_{m,t}}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} - \gamma_{g,m,t}^{\frac{1}{\varepsilon_m}}\hat{K}_{g,m,t}^{\frac{\varepsilon_m-1}{\varepsilon_m}}}{\gamma_{m,t}^{\frac{1}{\varepsilon_m}}\left(\frac{\hat{K}_{m,t}}{\hat{L}_{m,t}}\right)^{\frac{\varepsilon_m-1}{\varepsilon_m}} + (1-\gamma_{m,t}-\gamma_{g,m,t})^{\frac{1}{\varepsilon_m}}}\right)^{\frac{\varepsilon_m}{\varepsilon_m-1}}
       ```
 
     4. Capital demand can thus be found: $\hat{K}_{m,t} = \frac{\hat{K}_{m,t}}{\hat{L}_{m,t}} * \hat{L}_{m,t}$
@@ -403,7 +403,7 @@ The stationary non-steady state (transition path) solution algorithm has followi
 
       ```{math}
       :label: EqTP_MPKg
-        \hat{K}_{m,t}^{r^*} = \hat{L}_{m,t}\left(\frac{\hat{w}_t}{\frac{r_t + \delta_{M,t} - \tau^{corp}_{m,t}\delta^{\tau}_{m,t} - \tau^{inv}_{m,t}\delta_{M,t}}{1 - \bar{\tau}_{m,t}^b}}\right)^{\varepsilon_m} \frac{\gamma_m}{(1 - \gamma_m - \gamma_{g,m})}
+        \hat{K}_{m,t}^{r^*} = \hat{L}_{m,t}\left(\frac{\hat{w}_t}{\frac{r_t + \delta_{M,t} - \tau^{corp}_{m,t}\delta^{\tau}_{m,t} - \tau^{inv}_{m,t}\delta_{M,t}}{1 - \bar{\tau}_{m,t}^b}}\right)^{\varepsilon_m} \frac{\gamma_{m,t}}{(1 - \gamma_{m,t} - \gamma_{g,m,t})}
       ```
 
 18. Determine factor demands and output for industry $M$:
